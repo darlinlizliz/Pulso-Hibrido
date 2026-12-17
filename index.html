@@ -823,6 +823,176 @@ body.locked .app,body.locked nav,body.locked .diamond,body.locked .skip{display:
 .sup-no li{font-size:14px;line-height:1.55;font-weight:600;border:1.5px solid var(--line);padding:12px;background:rgba(255,255,255,.03)}
 .sup-no li b{color:var(--pink)}
 @media(max-width:420px){.sup-meta{grid-template-columns:1fr}.sup-slot{grid-template-columns:1fr;gap:4px}}
+
+/* ===== v3.2 apariencia premium: Strava + Apple Fitness + Whoop, a nuestro rollo =====
+   Un solo botón de Empezar: círculo naranja elevado en el centro de la barra,
+   como el de grabar de Strava. Nada de empezar repetido en cada página. */
+:root{--nav-h:78px;--orange2:#ff5c1d}
+body{background:
+  radial-gradient(900px 520px at 88% -6%,rgba(37,99,235,.5),transparent 62%),
+  radial-gradient(640px 460px at -12% 26%,rgba(200,243,29,.09),transparent 56%),
+  radial-gradient(560px 420px at 110% 62%,rgba(255,92,29,.1),transparent 58%),
+  linear-gradient(180deg,#06163f 0%,var(--deep) 340px);
+  padding-bottom:calc(var(--nav-h) + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 34px)}
+::selection{background:var(--volt);color:var(--ink)}
+
+/* cabecera de cristal */
+header{background:linear-gradient(180deg,rgba(4,15,46,.92),rgba(4,15,46,.78) 78%,transparent);
+  backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);padding-top:16px}
+.logo{border-radius:13px;clip-path:none;box-shadow:0 8px 20px rgba(200,243,29,.35)}
+.brand b{font-size:20px;letter-spacing:.02em}
+.brand span{letter-spacing:.3em}
+.demo-badge{border-radius:999px;transform:none;box-shadow:none;padding:7px 12px}
+.v17-search-btn{border-radius:999px;background:rgba(255,255,255,.06);backdrop-filter:blur(8px)}
+.demo-strip{border:0;background:rgba(255,138,61,.13);border-radius:999px;padding:8px 14px;font-size:12.5px;color:#ffd9bd}
+.demo-strip i{background:var(--orange)}
+
+/* tipografía y tarjetas suaves */
+h1{font-size:clamp(34px,9.5vw,48px);letter-spacing:-.02em;margin-top:20px}
+.lede{font-size:16.5px}
+h2{font-size:20px;letter-spacing:.01em}
+h2::after{height:2px;background:linear-gradient(90deg,rgba(200,243,29,.75),transparent)}
+.card,.stat,.metric,.day,.buy-box,.sup-item,.admin-item,.sync-opt{
+  border-radius:22px;border:1px solid rgba(169,188,232,.16);
+  background:linear-gradient(165deg,rgba(255,255,255,.055),rgba(255,255,255,.015) 55%),linear-gradient(160deg,var(--card2),var(--card));
+  box-shadow:0 14px 34px rgba(2,7,26,.42),inset 0 1px 0 rgba(255,255,255,.09)}
+.card{padding:20px}
+.card.hard{box-shadow:0 18px 40px rgba(2,7,26,.5),inset 0 1px 0 rgba(255,255,255,.1);border-color:rgba(200,243,29,.28)}
+.card.volt{border-radius:22px;box-shadow:0 18px 38px rgba(200,243,29,.22)}
+.tag{border-radius:999px;background:rgba(200,243,29,.12)}
+.hero,.gate-hero{border-radius:26px;box-shadow:0 22px 46px rgba(2,7,26,.55);border:1px solid rgba(244,247,255,.22)}
+.btn{border-radius:999px;padding:14px 22px;box-shadow:0 10px 24px rgba(200,243,29,.28);transition:transform .15s ease,box-shadow .15s ease}
+.btn:active{transform:scale(.97);box-shadow:0 5px 14px rgba(200,243,29,.25)}
+.btn.ghost{background:rgba(255,255,255,.05);border:1px solid rgba(169,188,232,.3);box-shadow:none;backdrop-filter:blur(8px)}
+.chip{border-radius:999px;background:rgba(255,255,255,.045);border:1px solid rgba(169,188,232,.24);transition:transform .15s ease}
+.chip:active{transform:scale(.96)}
+.chip[aria-pressed="true"]{box-shadow:0 8px 20px rgba(200,243,29,.3)}
+input[type="text"],input[type="search"],input[type="number"],input[type="date"],input[type="time"],
+input[type="email"],input[type="password"],input[type="url"],textarea,select{
+  border-radius:16px;border:1px solid rgba(169,188,232,.24);background:rgba(4,15,46,.5)}
+.meter{height:10px;background:rgba(255,255,255,.1)}
+.meter i{background:linear-gradient(90deg,var(--volt2),var(--volt))}
+
+/* accesos rápidos de Inicio, tipo Strava/Nike */
+.home-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0 4px}
+.home-tiles button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 4px 13px;
+  border-radius:20px;border:1px solid rgba(169,188,232,.16);font-weight:900;font-size:13px;color:var(--paper);
+  background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,.015)),linear-gradient(160deg,var(--card2),var(--card));
+  box-shadow:0 12px 28px rgba(2,7,26,.4),inset 0 1px 0 rgba(255,255,255,.09);transition:transform .15s ease}
+.home-tiles button:active{transform:scale(.95)}
+.home-tiles svg{width:26px;height:26px}
+.home-tiles button:nth-child(1) svg{color:var(--volt)}
+.home-tiles button:nth-child(2) svg{color:var(--orange)}
+.home-tiles button:nth-child(3) svg{color:var(--cyan)}
+.home-tiles button:nth-child(4) svg{color:var(--pink)}
+
+/* Hoy tipo Whoop/Apple: anillo protagonista, métricas de cristal */
+.hoy-hero{border-radius:28px;padding:22px 20px;border:1px solid rgba(200,243,29,.35);
+  box-shadow:0 22px 48px rgba(2,7,26,.55),inset 0 1px 0 rgba(255,255,255,.12)}
+.ring-c b{font-size:44px;letter-spacing:-.02em}
+.hoy-verdict{font-size:26px;letter-spacing:-.01em}
+.metric{border-radius:20px;min-height:112px}
+.metric .m-ico{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;
+  background:rgba(200,243,29,.13);font-size:18px;margin-bottom:8px}
+.metric .m-val{font-size:27px;letter-spacing:-.01em}
+.run-hero{border-radius:28px;box-shadow:0 22px 44px rgba(255,92,29,.32)}
+.run-hero h3{font-size:38px;letter-spacing:-.01em}
+.run-hint{flex:1 1 220px;margin:0;font-weight:800;line-height:1.5;color:#4a2408;font-size:14.5px}
+.run-stats div b{font-size:24px}
+
+/* feed tipo Strava */
+.act{border-radius:24px}
+.act-head{padding:18px 18px 0}
+.avatar{border:2px solid var(--volt);box-shadow:0 0 0 3px rgba(200,243,29,.18)}
+.act h3{padding:12px 18px 0;font-size:20px;letter-spacing:-.01em}
+.route{margin:4px 18px 0;border-radius:18px}
+.act-stats{padding:14px 18px}
+.act-stats div b{font-size:22px;letter-spacing:-.01em}
+.act-foot{padding:0 18px 18px}
+.kudos{border-radius:999px;background:rgba(255,255,255,.045);border:1px solid rgba(169,188,232,.26)}
+.kudos[aria-pressed="true"]{box-shadow:0 8px 20px rgba(200,243,29,.3)}
+.stat b{font-size:34px;letter-spacing:-.02em}
+.hub-grid button,.mas-grid button,.shortcuts button,.choice-card{
+  border-radius:20px;border:1px solid rgba(169,188,232,.16);
+  background:linear-gradient(165deg,rgba(255,255,255,.055),rgba(255,255,255,.015)),linear-gradient(160deg,var(--card2),var(--card));
+  box-shadow:0 12px 28px rgba(2,7,26,.38),inset 0 1px 0 rgba(255,255,255,.08);transition:transform .15s ease}
+.hub-grid button:active,.mas-grid button:active,.shortcuts button:active{transform:scale(.98)}
+.hub-grid button.hub-main{background:linear-gradient(150deg,var(--volt),#e2ff6b);box-shadow:0 14px 30px rgba(200,243,29,.26)}
+.day{border-radius:20px}
+.day.today{box-shadow:0 14px 32px rgba(200,243,29,.2);border-color:rgba(200,243,29,.7)}
+.ex-card{border-radius:22px}
+.dish img{border-radius:18px}
+.sup-hero{border-radius:24px;box-shadow:0 18px 38px rgba(200,243,29,.22)}
+.sheet{border-radius:30px 30px 0 0;background:linear-gradient(180deg,#102f7d,var(--ink2));
+  box-shadow:0 -18px 50px rgba(2,7,26,.6)}
+#toast{border-radius:999px;box-shadow:0 14px 34px rgba(2,7,26,.5)}
+
+/* ===== barra inferior con botón central de Empezar, como Strava ===== */
+nav{background:rgba(5,18,54,.82);backdrop-filter:blur(20px) saturate(1.5);
+  -webkit-backdrop-filter:blur(20px) saturate(1.5);
+  border-top:1px solid rgba(169,188,232,.18);
+  box-shadow:0 -12px 36px rgba(2,7,26,.45);
+  padding:10px 8px calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+nav button{font-size:12px;color:var(--mut2);border-radius:16px;padding:6px 2px 2px;min-height:56px;gap:5px;
+  transition:color .18s ease,transform .15s ease}
+nav button svg{width:26px;height:26px}
+nav button::after{content:"";width:5px;height:5px;border-radius:50%;background:transparent}
+nav button[aria-current="page"]{color:var(--volt);background:transparent}
+nav button[aria-current="page"]::after{background:var(--volt)}
+nav button:active{transform:scale(.94)}
+#navStart{color:var(--orange);margin-top:-34px;padding-top:0;min-height:0;gap:5px;overflow:visible}
+#navStart .start-circle{position:relative;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;
+  background:linear-gradient(150deg,#ff9a4d,var(--orange2) 62%,#f04a12);
+  border:5px solid #071a4d;
+  box-shadow:0 14px 32px rgba(255,92,29,.5),inset 0 2px 0 rgba(255,255,255,.45)}
+#navStart .start-circle svg{width:27px;height:27px;margin-left:3px;filter:drop-shadow(0 2px 3px rgba(42,18,0,.4))}
+#navStart .start-circle::after{content:"";position:absolute;inset:-5px;border-radius:50%;
+  border:2px solid rgba(255,138,61,.65);animation:startPulse 2.6s ease-out infinite;pointer-events:none}
+@keyframes startPulse{0%{transform:scale(1);opacity:.9}70%{transform:scale(1.28);opacity:0}100%{transform:scale(1.28);opacity:0}}
+#navStart .start-label{font-size:12px;font-weight:900;color:var(--orange);line-height:1}
+#navStart[aria-current="page"]{color:var(--orange);background:transparent}
+#navStart[aria-current="page"]::after{background:var(--orange)}
+#navStart:active .start-circle{transform:scale(.93)}
+body.v17-light nav{background:rgba(238,242,255,.86)}
+body.v17-light #navStart .start-circle{border-color:#eef2ff}
+body.v17-light .card,body.v17-light .stat,body.v17-light .metric{box-shadow:0 12px 28px rgba(7,26,77,.14),inset 0 1px 0 rgba(255,255,255,.7)}
+body.v17-light .demo-strip{color:#8a3c00}
+
+/* ===== pantalla de registro, como la de grabar de Strava ===== */
+#quickWrap{background:
+  radial-gradient(760px 460px at 85% -6%,rgba(255,92,29,.34),transparent 60%),
+  radial-gradient(680px 460px at -12% 30%,rgba(200,243,29,.1),transparent 56%),var(--deep)}
+.record-top{display:flex;align-items:center;justify-content:space-between;margin:2px 0 8px}
+.record-top b{font-size:15px;font-weight:900;letter-spacing:.22em;text-transform:uppercase;color:var(--mut)}
+.record-x{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:19px;font-weight:900;
+  color:var(--paper);background:rgba(255,255,255,.07);border:1px solid rgba(169,188,232,.28);backdrop-filter:blur(8px)}
+.record-x:active{transform:scale(.92)}
+#quickTitle{font-size:clamp(32px,9vw,42px);margin:10px 0 6px;text-transform:uppercase;letter-spacing:-.02em}
+#quickTitle::after{display:none}
+.quick-sports{grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0 6px}
+.quick-sports button{border-radius:18px;min-height:66px;padding:12px 6px;text-align:center;font-size:13.5px;line-height:1.2;
+  border:1px solid rgba(169,188,232,.18);
+  background:linear-gradient(165deg,rgba(255,255,255,.055),rgba(255,255,255,.015)),linear-gradient(160deg,var(--card2),var(--card));
+  box-shadow:0 12px 28px rgba(2,7,26,.38),inset 0 1px 0 rgba(255,255,255,.08);transition:transform .15s ease}
+.quick-sports button:active{transform:scale(.97)}
+.quick-sports button[aria-pressed="true"]{
+  background:linear-gradient(150deg,#ff9a4d,var(--orange2) 65%,#f04a12);color:#fff;border-color:transparent;
+  box-shadow:0 16px 34px rgba(255,92,29,.42)}
+.quick-sports button[aria-pressed="true"] small{color:rgba(255,255,255,.88)}
+.quick-sports button small{display:none}
+#quickGps{margin:10px 2px 0}
+.quick-start{margin:20px 0 6px;gap:12px}
+#quickStart{width:158px;height:158px;font-size:25px;letter-spacing:.04em;
+  background:linear-gradient(150deg,#ff9a4d,var(--orange2) 62%,#f04a12);
+  box-shadow:0 22px 48px rgba(255,92,29,.5),inset 0 0 0 7px rgba(255,255,255,.28),inset 0 3px 0 rgba(255,255,255,.5);
+  transition:transform .15s ease}
+#quickStart:active{transform:scale(.95)}
+.quick-links{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:22px}
+.quick-links button{border-radius:999px;padding:12px 17px;font-weight:900;font-size:14px;color:var(--paper);
+  background:rgba(255,255,255,.06);border:1px solid rgba(169,188,232,.28);backdrop-filter:blur(8px)}
+.quick-links button:active{transform:scale(.95)}
+@media(max-width:420px){.home-tiles button{font-size:12px;padding:14px 2px 11px}
+  #navStart .start-circle{width:60px;height:60px}}
 </style>
 
 </head>
@@ -843,7 +1013,7 @@ body.locked .app,body.locked nav,body.locked .diamond,body.locked .skip{display:
     <div class="demo-badge">v3.1</div>
     <button type="button" class="v17-search-btn" id="openSearch" aria-label="Buscar en Pulso Híbrido">Buscar</button>
   </div>
-  <div class="demo-strip"><i></i><span>v3.1 · ya en vivo · Inicio · Hoy · Entrenar · Comida · Yo</span></div>
+  <div class="demo-strip"><i></i><span>Para entrenar, toca el botón naranja de Empezar de abajo</span></div>
 </header>
 
 <main id="mainContent" tabindex="-1">
@@ -851,11 +1021,11 @@ body.locked .app,body.locked nav,body.locked .diamond,body.locked .skip{display:
 <section class="screen on" id="s-inicio" aria-label="Inicio">
   <h1>Todos tus deportes.<br><span class="v">Una sola carga.</span></h1>
   <p class="lede">Correr, gym, bici, natación, calistenia, remo y senderismo dejan de ser apps sueltas: Pulso Híbrido suma todo en una línea y te dice si hoy toca apretar o recuperar.</p>
-  <div class="quick-hero">
-    <span class="tag">Entrenar · empezar rápido</span>
-    <h3>Entrena ahora,<br>sin dar vueltas</h3>
-    <p>Como en las grandes apps de deporte: un toque, eliges tu deporte y la sesión empieza al momento. Correr, bici y senderismo salen con GPS y mapa bonito; gym, natación, calistenia y remo arrancan con cronómetro. Todo suma a tu línea única y a tu carga de la semana.</p>
-    <button type="button" class="quick-train-btn" data-quick-open><span class="play" aria-hidden="true">▶</span><span><b>Entrenar ahora</b><small>Elige deporte y empieza en segundos</small></span><span class="arr" aria-hidden="true">→</span></button>
+  <div class="home-tiles" aria-label="Accesos rápidos">
+    <button type="button" data-goto="semana"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3" stroke="currentColor" stroke-width="2.2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Semana</button>
+    <button type="button" data-goto="gym"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Gym</button>
+    <button type="button" data-goto="cerca"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11Z" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="10" r="2.6" stroke="currentColor" stroke-width="2.2"/></svg>Cerca</button>
+    <button type="button" data-goto="progreso"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Progreso</button>
   </div>
 
   <div class="card hard" id="launchCard">
@@ -1099,12 +1269,6 @@ body.locked .app,body.locked nav,body.locked .diamond,body.locked .skip{display:
 <section class="screen" id="s-hoy" aria-label="Hoy">
   <h1>Hoy, según tu<br><span class="v">sueño y cansancio.</span></h1>
   <p class="lede" id="hoySyncLede">Todo lo de esta pantalla sale de tu reloj o de tu teléfono: Apple Salud en iPhone, Health Connect en Android. En la app nativa entrará solo al abrir; en web te guiamos en 30 segundos. Sincroniza y Pulso te dice cómo llegas y qué toca hoy.</p>
-  <div class="quick-hero">
-    <span class="tag">Entrenar · empezar rápido</span>
-    <h3>Entrena ahora,<br>sin dar vueltas</h3>
-    <p>Como en las grandes apps de deporte: un toque, eliges tu deporte y la sesión empieza al momento. Correr, bici y senderismo salen con GPS y mapa bonito; gym, natación, calistenia y remo arrancan con cronómetro. Todo suma a tu línea única y a tu carga de la semana.</p>
-    <button type="button" class="quick-train-btn" data-quick-open><span class="play" aria-hidden="true">▶</span><span><b>Entrenar ahora</b><small>Elige deporte y empieza en segundos</small></span><span class="arr" aria-hidden="true">→</span></button>
-  </div>
   <div class="hoy-hero" id="hoyHero">
     <span class="hoy-date" id="hoyDate">Hoy</span>
     <div class="hoy-top">
@@ -1146,8 +1310,8 @@ body.locked .app,body.locked nav,body.locked .diamond,body.locked .skip{display:
     <h3>Sal a correr<br>con Pulso</h3>
     <p class="small" style="margin:0;max-width:420px">Mapa real, ruta dibujada, distancia, ritmo y parciales por kilómetro. Como las grandes, pero tu carga entra en tu línea única con el resto de deportes.</p>
     <div class="run-btns">
-      <button type="button" class="btn" data-run="gps">▶ Empezar carrera</button>
-      <button type="button" class="btn ghost" data-run="free">Modo libre</button>
+      <p class="run-hint">Para salir, toca el <b>botón naranja de Empezar</b> de la barra de abajo y elige Correr: GPS, mapa y parciales al momento.</p>
+      <button type="button" class="btn ghost" data-goto="cerca">Rutas cerca de ti</button>
     </div>
     <div class="run-stats">
       <div><b id="runWeekKm">0 km</b><span>Esta semana</span></div>
@@ -1244,10 +1408,9 @@ body.locked .app,body.locked nav,body.locked .diamond,body.locked .skip{display:
     <span class="tag">En directo · GPS y mapa · v3.1</span>
     <h3 style="margin-top:10px;font-size:22px">Sal a correr con Pulso</h3>
     <p class="small">Solo si corres desde nuestra app: ruta en el mapa, distancia, ritmo y parciales por kilómetro. ¿Sin presión? <b>Modo libre:</b> sin tiempo ni ritmo, a tu aire. Y si registras a mano, sin duración y libre, como siempre.</p>
-    <div class="v17-row">
-      <button type="button" class="btn" id="openLive">Correr en directo</button>
-      <button type="button" class="btn ghost" id="openLiveFree">Modo libre</button>
-    </div>
+    <p class="small" style="margin:12px 0 0">Se arranca desde el <b style="color:var(--orange)">botón naranja de Empezar</b> de la barra de abajo, como en Strava: eliges Correr, Bici o Senderismo y la ruta se dibuja sola. El modo libre —sin tiempo ni ritmo— se activa dentro, con un toque.</p>
+    <button type="button" id="openLive" hidden aria-hidden="true" tabindex="-1">Correr en directo</button>
+    <button type="button" id="openLiveFree" hidden aria-hidden="true" tabindex="-1">Modo libre</button>
     <p class="small" id="liveLast" style="margin-top:10px"></p>
   </div>
 
@@ -1969,6 +2132,8 @@ body.locked .app,body.locked nav,body.locked .diamond,body.locked .skip{display:
 <section class="screen" id="s-yo" aria-label="Yo">
   <h1>Instálala<br><span class="v">en tu móvil.</span></h1>
   <div class="hub-grid" aria-label="Accesos de Yo">
+    <button type="button" data-goto="entrenos">Entrenar<small>Sesiones guiadas de cada deporte, gym y semana.</small></button>
+    <button type="button" data-goto="gym">Gym<small>Más de 100 ejercicios por grupo, con guía animada.</small></button>
     <button type="button" data-goto="mas">Más de Pulso<small>Herramientas, calculadoras, apariencia y accesibilidad.</small></button>
     <button type="button" data-goto="progreso">Progreso<small>Tu año deportivo, hitos y retos entre amigos.</small></button>
     <button type="button" data-goto="ideas">Ideas<small>Valora, comenta y propón mejoras para la app.</small></button>
@@ -2229,14 +2394,7 @@ body.locked .app,body.locked nav,body.locked .diamond,body.locked .skip{display:
 <section class="screen" id="s-entrenos" aria-label="Entrenar">
   <h1>Entrenar<br><span class="v">con guía viva.</span></h1>
   <p class="lede" id="sessionLede">Más de 100 sesiones guiadas por cada deporte individual: correr, gym, bici, natación, calistenia, remo, senderismo y movilidad. Sin deportes de equipo. Cada sesión con guía animada tipo GIF, bloques, series/reps o ritmos, técnica, error típico y alternativas, adaptada a tu semáforo de cansancio.</p>
-  <div class="quick-hero">
-    <span class="tag">Entrenar · empezar rápido</span>
-    <h3>Entrena ahora,<br>sin dar vueltas</h3>
-    <p>Como en las grandes apps de deporte: un toque, eliges tu deporte y la sesión empieza al momento. Correr, bici y senderismo salen con GPS y mapa bonito; gym, natación, calistenia y remo arrancan con cronómetro. Todo suma a tu línea única y a tu carga de la semana.</p>
-    <button type="button" class="quick-train-btn" data-quick-open><span class="play" aria-hidden="true">▶</span><span><b>Entrenar ahora</b><small>Elige deporte y empieza en segundos</small></span><span class="arr" aria-hidden="true">→</span></button>
-  </div>
   <div class="hub-grid" aria-label="Accesos de Entrenar">
-    <button type="button" class="hub-main" data-run="gps">▶ Correr con GPS<small>Mapa real, ruta, ritmo y parciales por km. Como Strava, dentro de tu línea única.</small></button>
     <button type="button" class="hub-main open-sheet-btn">＋ Registrar actividad<small>Sin duración, libre: elige deporte y cómo te sentiste. Suma a tu línea única.</small></button>
     <button type="button" data-goto="gym">Gym<small>Más de 100 ejercicios por grupo, con guía animada.</small></button>
     <button type="button" data-goto="semana">Semana<small>Tu semana, tu carga y tu descanso de un vistazo.</small></button>
@@ -2247,7 +2405,7 @@ body.locked .app,body.locked nav,body.locked .diamond,body.locked .skip{display:
   <div class="shortcuts" aria-label="Atajos de entrenamientos">
     <button id="scPocoTiempo">Poco tiempo<small>Sesiones de hasta 30 minutos, directas al grano.</small></button>
     <button id="scSuave">Hoy suave<small>Recuperación y movilidad según tu cansancio.</small></button>
-    <button id="scEmpezar">Empezar ahora<small>Abre la primera sesión que encaja con tus filtros.</small></button>
+    <button id="scEmpezar">La que encaje hoy<small>Abre la primera sesión que encaja con tus filtros.</small></button>
     <button id="scPrincipiante">Soy principiante<small>Solo nivel principiante, técnica segura.</small></button>
   </div>
 
@@ -2504,7 +2662,7 @@ body.locked .app,body.locked nav,body.locked .diamond,body.locked .skip{display:
         <p><b>El paso 0 es sincronizar tu sueño y tu cansancio, y es el más importante.</b> Pulso no decide tu entrenamiento solo por el calendario: lo decide por cómo llegas hoy. Si anoche dormiste bien, tu HRV está en tu rango habitual y tu pulso en reposo es normal, tu preparación será alta y podrás apretar. Si dormiste poco o tu cuerpo viene cargado, la misma sesión se recortará, se suavizará o se cambiará por recuperación, porque entrenar fuerte con el cuerpo tocado es la forma más rápida de estancarse o lesionarse.</p>
         <p id="obNativeSyncText"><b>Cómo sincronizar, sin humo.</b> Como Pulso funciona hoy desde el navegador, Apple Salud y Health Connect no permiten que una web lea tus datos en silencio: por eso te guiamos en una importación de unos 30 segundos desde tu app de salud, que se lee solo en tu móvil, o a conectar un pulsómetro por Bluetooth, o a hacer el check-in manual de 20 segundos contándonos tus horas de sueño y tu cansancio. Las tres vías valen y ninguna te bloquea: si hoy no puedes sincronizar, sigues con el check-in y lo conectas cuando quieras desde Hoy. Cuando Pulso sea app nativa, este paso será automático cada mañana.</p>
         <p><b>Después eliges cómo personalizar.</b> El arranque exprés son 4 preguntas —tu deporte, tu objetivo, tu nivel y tu cansancio de hoy— y con eso tu primer entrenamiento ya sale adaptado a ti. El cuestionario completo tarda unos 2 minutos y añade tus deportes y días de la semana, tu turno de mañana, tarde o noche, tu sueño habitual, tu dieta, tus alergias y tu presupuesto, para personalizar también tu comida y tu compra semanal o mensual. Puedes empezar con el exprés y completar el resto otro día desde Yo: nada se pierde y todo se puede cambiar.</p>
-        <p><b>Y para entrenar, no tendrás que buscar.</b> En Inicio, en Hoy y en Entrenar verás un botón grande «Entrenar ahora»: lo tocas, eliges correr, gym, bici, natación, calistenia, remo o senderismo, y la sesión empieza al momento. Si sales fuera, tendrás GPS con un mapa bonito, tu ruta dibujada en lima y cobalto, distancia, ritmo y parciales por kilómetro; si entrenas dentro, tendrás tu cronómetro y tu sesión guiada. Al terminar, todo suma a tu única carga semanal y mañana tu sueño decidirá la siguiente jugada.</p>
+        <p><b>Y para entrenar, no tendrás que buscar.</b> Abajo, en el centro de la barra, tienes el botón naranja de Empezar, como en Strava: lo tocas desde cualquier pantalla, eliges correr, gym, bici, natación, calistenia, remo o senderismo, y la sesión empieza al momento. Si sales fuera, tendrás GPS con un mapa bonito, tu ruta dibujada en lima y cobalto, distancia, ritmo y parciales por kilómetro; si entrenas dentro, tendrás tu cronómetro y tu sesión guiada. Al terminar, todo suma a tu única carga semanal y mañana tu sueño decidirá la siguiente jugada.</p>
       </div>
       <div class="first-sync">
         <span class="tag">Paso 0 · lo primero</span>
@@ -2535,7 +2693,7 @@ body.locked .app,body.locked nav,body.locked .diamond,body.locked .skip{display:
 <nav aria-label="Navegación de la app">
   <button type="button" data-nav="inicio" aria-current="page"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 13h4l2.5-6 4 11 2.5-5H21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Inicio</button>
   <button type="button" data-nav="hoy"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="2.4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.5 4.5l2 2M17.5 17.5l2 2M19.5 4.5l-2 2M6.5 17.5l-2 2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Hoy</button>
-  <button type="button" data-nav="entrenos"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Entrenar</button>
+  <button type="button" id="navStart" data-nav="entrenos" data-quick-open aria-label="Empezar entrenamiento"><span class="start-circle" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M8 5.5v13l11-6.5-11-6.5Z" fill="#fff"/></svg></span><span class="start-label">Empezar</span></button>
   <button type="button" data-nav="comida"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 3v7a2 2 0 0 0 2 2v9M5 3v4M9 3v4a2 2 0 0 1-2 2M17 3c-2 2-2 6 0 8v10" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Comida</button>
   <button type="button" data-nav="yo"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="2.4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Yo</button>
 </nav>
@@ -2648,9 +2806,13 @@ body.locked .app,body.locked nav,body.locked .diamond,body.locked .skip{display:
 
 <div id="quickWrap" role="dialog" aria-modal="true" aria-labelledby="quickTitle" hidden>
   <div class="in">
-    <span class="tag">Entrenar · empezar rápido</span>
-    <h2 id="quickTitle" style="font-size:32px;margin:12px 0 4px;text-transform:uppercase">¿Qué entrenas hoy?</h2>
-    <p class="small" id="quickIntro">Elige tu deporte y pulsa el botón grande de empezar: así de rápido, sin menús ni vueltas. Correr, bici y senderismo salen con GPS, mapa bonito, distancia, ritmo y parciales por kilómetro. Gym, natación, calistenia y remo arrancan con cronómetro en directo. Al terminar, la sesión suma a tu línea única y a tu carga de la semana, y mañana tu sueño y tu cansancio decidirán la siguiente jugada.</p>
+    <div class="record-top">
+      <button type="button" class="record-x" id="quickClose" aria-label="Cerrar">✕</button>
+      <b>Registrar</b>
+      <button type="button" class="record-x" id="quickManual" aria-label="Registrar actividad a mano">＋</button>
+    </div>
+    <h2 id="quickTitle">¿Qué entrenas hoy?</h2>
+    <p class="small" id="quickIntro">Elige tu deporte y pulsa el círculo grande de Empezar. Correr, bici y senderismo salen con GPS y mapa; gym, natación, calistenia y remo arrancan con cronómetro. Todo suma a tu línea única.</p>
     <div id="quickPick">
       <div class="quick-sports" role="group" aria-label="Elige tu deporte">
         <button type="button" data-quick-sport="Correr" data-gps="1" aria-pressed="true">Correr<small>GPS · mapa · ritmo · parciales</small></button>
@@ -2667,7 +2829,12 @@ body.locked .app,body.locked nav,body.locked .diamond,body.locked .skip{display:
         <button type="button" id="quickStart">▶<br>Empezar</button>
         <p class="small" id="quickStartLabel" style="margin:0"><b style="color:var(--volt)">Empezar a correr</b> · con GPS y mapa</p>
       </div>
-      <button type="button" class="btn ghost block" id="quickClose" style="margin-top:14px">Ahora no, volver</button>
+      <div class="quick-links" aria-label="Más formas de entrenar">
+        <button type="button" data-quick-goto="entrenos">Sesiones guiadas</button>
+        <button type="button" data-quick-goto="gym">Gym</button>
+        <button type="button" data-quick-goto="semana">Mi semana</button>
+        <button type="button" id="quickManual2">Registrar a mano</button>
+      </div>
     </div>
     <div id="quickTimer" hidden>
       <p class="small" style="text-align:center;margin:10px 0 0" id="quickTimerSport">Sesión en directo</p>
@@ -2706,7 +2873,7 @@ function go(name){
   });
   window.scrollTo({top:0,behavior:"smooth"});
 }
-$$("nav button").forEach(function(b){b.addEventListener("click",function(){go(b.getAttribute("data-nav"));})});
+$$("nav button").forEach(function(b){if(b.id==="navStart")return;b.addEventListener("click",function(){go(b.getAttribute("data-nav"));})});
 $$(".open-sheet-btn").forEach(function(b){b.addEventListener("click",function(){openSheet();})});
 window.__pulsoGo=go;
 $$("[data-goto]").forEach(function(b){b.addEventListener("click",function(){go(b.getAttribute("data-goto"))})});
@@ -5232,7 +5399,7 @@ renderPersonal();
         <li><b>Sincroniza tu sueño y tu cansancio</b> en el paso que aparece justo después, desde tu reloj o tu teléfono, o con el check-in de 20 segundos.</li>
         <li><b>Elige cómo arrancar:</b> el arranque exprés de 4 preguntas si quieres entrenar ya, o el cuestionario completo si quieres dieta y plan totalmente a tu medida desde el día uno.</li>
         <li><b>Mira tu pantalla Hoy:</b> ahí verás tu preparación, tu noche por fases y tu jugada del día, explicadas con calma.</li>
-        <li><b>Entrena con un toque:</b> el botón grande «Entrenar ahora» de Inicio, Hoy y Entrenar te deja elegir deporte y empezar al momento, con GPS y mapa bonito si sales a correr, en bici o de senderismo.</li>
+        <li><b>Entrena con un toque:</b> el botón naranja de Empezar, en el centro de la barra de abajo como en Strava, te deja elegir deporte y empezar al momento desde cualquier pantalla, con GPS y mapa bonito si sales a correr, en bici o de senderismo.</li>
         <li><b>Cierra el día sin culpa:</b> proteína, agua y hora de dormir según tu turno. Si un día fallas, Pulso se adapta y te recibe de vuelta sin rachas rotas ni presión.</li>
       </ol>
       <p style="margin-top:12px">Si algo de este proceso no sale como esperas, la app te lo explicará siempre con una respuesta larga y clara: qué ha pasado, por qué ha pasado y qué tienes que hacer exactamente para seguir. Nada de errores crípticos ni respuestas cortas que te dejen tirado a mitad del registro.</p>
@@ -5806,7 +5973,7 @@ $("#authForm").addEventListener("submit",function(ev){
   }else{
     var loginBtn=$("#authSubmit");
     function enterLocal(acc){
-      toast("Hola de nuevo, "+acc.name+". Tu cuenta y tu progreso siguen aquí, y tu sesión queda recordada: en la próxima versión entrarás sin registrarte ni escribir nada. Mira tu pantalla Hoy, sincroniza tu sueño y tu cansancio si aún no lo has hecho, y entrena con el botón grande «Entrenar ahora».");
+      toast("Hola de nuevo, "+acc.name+". Tu cuenta y tu progreso siguen aquí, y tu sesión queda recordada: en la próxima versión entrarás sin registrarte ni escribir nada. Mira tu pantalla Hoy, sincroniza tu sueño y tu cansancio si aún no lo has hecho, y entrena con el botón naranja de Empezar de la barra de abajo.");
       activate(email,false);
     }
     function enterFromCloud(res){
@@ -8957,10 +9124,16 @@ function label(){
 function openQuick(){
   wrap.hidden=false;document.body.style.overflow="hidden";
   $("#quickPick").hidden=false;$("#quickTimer").hidden=true;
-  label();$("#quickStart").focus();
+  wrap.scrollTop=0;
+  label();try{$("#quickStart").focus({preventScroll:true});}catch(e){}
 }
 function closeQuick(){wrap.hidden=true;document.body.style.overflow="";}
 $$("[data-quick-open]").forEach(function(b){b.addEventListener("click",openQuick);});
+$$("[data-quick-goto]").forEach(function(b){b.addEventListener("click",function(){
+  closeQuick();if(window.__pulsoGo)window.__pulsoGo(b.getAttribute("data-quick-goto"));});});
+function quickManual(){closeQuick();var d=$("#openSheet");if(d)d.click();}
+if($("#quickManual"))$("#quickManual").addEventListener("click",quickManual);
+if($("#quickManual2"))$("#quickManual2").addEventListener("click",quickManual);
 $("#quickClose").addEventListener("click",closeQuick);
 $$("[data-quick-sport]").forEach(function(b){b.addEventListener("click",function(){
   $$("[data-quick-sport]").forEach(function(x){x.setAttribute("aria-pressed","false")});
