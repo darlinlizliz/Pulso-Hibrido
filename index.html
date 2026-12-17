@@ -4982,6 +4982,7 @@ renderPersonal();
       <ul class="trust-row" aria-label="Garantías de tu cuenta">
         <li>v3.1 ya en vivo</li><li>Cuenta gratuita</li><li>Supabase conectado</li><li>Sin tiendas</li><li>Datos exportables y borrables</li>
       </ul>
+      <p class="small" style="margin:14px 0 0"><b style="color:var(--volt)">¿Ya te registraste en otra versión de Pulso? No te registres otra vez.</b> Tu cuenta ahora vive en la nube (Supabase), no solo en este navegador: pulsa la pestaña «Ya tengo cuenta», escribe el mismo correo y la misma contraseña de siempre y entrarás directamente, estés en la versión que estés, en el enlace que estés o en la app instalada en tu pantalla de inicio. Y una vez dentro, tu sesión queda recordada en este dispositivo, así que al abrir Pulso mañana o al actualizar a una versión nueva entrarás sin escribir nada. Solo tienes que crear cuenta si es tu primera vez en Pulso; si te registraste hace tiempo en una versión antigua y al entrar te dice que no encuentra tu cuenta, es porque aquella cuenta solo existía en aquel navegador: créala una última vez aquí, confirma el correo que te llegará, y a partir de ahí tu cuenta será la misma para todas las versiones y todos tus dispositivos.</p>
       <p class="small" style="margin:14px 0 0"><b style="color:var(--volt)">Sin cuenta no se entra.</b> Pulso solo funciona con tu cuenta gratuita: así tu sueño, tu cansancio y tu progreso son tuyos y quedan guardados.</p>
       <p class="small" id="authModeNote" style="margin:14px 0 0"></p>
       <details class="privacy">
@@ -5162,6 +5163,9 @@ function esc(t){return String(t==null?"":t).replace(/[&<>\"']/g,function(c){retu
 function toast(msg){var t=$("#toast");if(!t)return;t.textContent=msg;t.classList.add("on");
   setTimeout(function(){t.classList.remove("on")},2800);}
 var KEY1="pulso-hibrido-v1", KEY06="pulso-hibrido-v06";
+/* Clave de cuenta ESTABLE: no cambia nunca entre versiones.
+   Aquí vive la sesión recordada para no pedir registro en cada versión. */
+var ACCOUNT_KEY="pulso-hibrido-cuenta";
 var SUPA_URL="https://ccmneqwtsgwueivqpvgs.supabase.co";
 var SUPA_KEY="sb_publishable__rGe82sUdY5dUPA0eIAWRQ_imKM9Qqw";
 var SHARE="¡Ya está en vivo Pulso Híbrido v3.1, mi app gratuita de deporte híbrido! Ya funciona de verdad: se descarga directamente desde internet, sin tiendas. Ábrela, crea tu cuenta gratuita (obligatoria, para que tus datos sean tuyos y queden guardados en Supabase), arranca en 1 minuto con 4 preguntas o el cuestionario completo, y entrena según tu cansancio, tu sueño y tu reloj, con dieta personalizada, comida con foto y compra semanal o mensual, carrera con GPS o libre, Prepárate tu carrera y centro de descanso. Más de 100 ejercicios por grupo y más de 100 sesiones por deporte. En iPhone: Safari → Compartir → Añadir a pantalla de inicio. En Android: Chrome → Instalar aplicación. Empieza aquí: https://darlinlizliz.github.io/Pulso-Hibrido/";
@@ -5217,7 +5221,55 @@ db.accounts=db.accounts.filter(function(a){return a&&!a.test&&a.email&&a.passHas
 if(db.session&&!db.accounts.some(function(a){return a.email===db.session}))db.session=null;
 if(!db.snapshots)db.snapshots={};
 if(!db.pending)db.pending=[];
-function save(){try{localStorage.setItem(KEY1,JSON.stringify(db));}catch(e){}}
+/* Migración entre versiones: si una versión anterior guardó la cuenta
+   bajo otra clave, la recuperamos en vez de pedir registrarse de nuevo. */
+try{
+  for(var ki=0;ki<localStorage.length;ki++){
+    var kk=localStorage.key(ki);
+    if(!kk||kk===KEY1||kk===ACCOUNT_KEY||kk.indexOf("pulso-hibrido-")!==0)continue;
+    var kp=null;try{kp=JSON.parse(localStorage.getItem(kk)||"null");}catch(e){}
+    if(kp&&kp.accounts&&kp.accounts.length){
+      kp.accounts.forEach(function(a){
+        if(a&&a.email&&a.passHash&&!a.test&&
+           !db.accounts.some(function(x){return x.email===a.email}))
+          db.accounts.push(a);
+      });
+      if(!db.session&&kp.session&&
+         db.accounts.some(function(x){return x.email===kp.session}))
+        db.session=kp.session;
+    }
+  }
+}catch(e){}
+/* Sesión recordada en la clave estable: sobrevive a cambios de versión. */
+var remembered=null;
+try{remembered=JSON.parse(localStorage.getItem(ACCOUNT_KEY)||"null");}catch(e){}
+if(remembered&&remembered.email){
+  if(remembered.cloud&&!db.cloud)db.cloud=remembered.cloud;
+  if(remembered.sessionActive&&!db.session){
+    if(!db.accounts.some(function(x){return x.email===remembered.email})){
+      db.accounts.push({id:"cloud",name:remembered.name||remembered.email.split("@")[0],
+        email:remembered.email,salt:"cloud",passHash:"cloud",
+        createdAt:remembered.at||new Date().toISOString(),
+        consentAt:remembered.at||new Date().toISOString(),
+        consentVersion:"RGPD v3.1",profile:null,profileDoneAt:null});
+    }
+    db.session=remembered.email;
+  }
+}
+function save(){
+  try{localStorage.setItem(KEY1,JSON.stringify(db));}catch(e){}
+  try{
+    var acc=null;
+    if(db.session)db.accounts.forEach(function(a){if(a.email===db.session)acc=a;});
+    var lastEmail=db.session||(remembered&&remembered.email)||
+      (db.accounts.length?db.accounts[db.accounts.length-1].email:null);
+    if(lastEmail){
+      remembered={email:lastEmail,name:acc?acc.name:(remembered&&remembered.name)||null,
+        sessionActive:!!db.session,cloud:db.cloud||null,at:new Date().toISOString()};
+      localStorage.setItem(ACCOUNT_KEY,JSON.stringify(remembered));
+    }
+  }catch(e){}
+}
 function account(){if(!db.session)return null;
   for(var i=0;i<db.accounts.length;i++)if(db.accounts[i].email===db.session)return db.accounts[i];
   return null;}
@@ -5353,7 +5405,107 @@ function renderSupa(){
   if(u&&document.activeElement!==u)u.value=db.supabase.url||"";
   if(k&&document.activeElement!==k)k.value=db.supabase.anonKey||"";
   var note=$("#authModeNote");
-  if(note)note.textContent="Base de datos central conectada (Supabase): tu registro y tu perfil se guardan en la nube para que no pierdas tus datos al cambiar de móvil. Sin conexión, quedan en cola y se envían solos.";
+  if(note)note.textContent="Tu cuenta vive en la nube (Supabase), no solo en este navegador: te registras una sola vez y entras con el mismo correo y la misma contraseña en todas las versiones de Pulso, en cualquier enlace y en cualquier dispositivo. Además, tu sesión queda recordada en este dispositivo, así que al actualizar la app entrarás directamente sin registrarte ni escribir nada. Tu registro y tu perfil se guardan en la base de datos central para que no pierdas tus datos al cambiar de móvil; sin conexión, quedan en cola y se envían solos cuando vuelve internet.";
+}
+
+/* ---------- cuenta en la nube (Supabase Auth) ----------
+   La cuenta vive en Supabase, no solo en este navegador: el mismo correo
+   y la misma contraseña sirven en todas las versiones y dispositivos. */
+function authFetch(path,body){
+  return fetch(db.supabase.url.replace(/\/+$/,"")+"/auth/v1/"+path,{
+    method:"POST",
+    headers:{"apikey":db.supabase.anonKey,
+      "Authorization":"Bearer "+db.supabase.anonKey,
+      "Content-Type":"application/json"},
+    body:JSON.stringify(body)
+  }).then(function(r){
+    return r.json().catch(function(){return{};}).then(function(data){
+      return{ok:r.ok,status:r.status,data:data||{}};
+    });
+  });
+}
+function storeCloud(data){
+  if(data&&data.access_token){
+    db.cloud={access_token:data.access_token,
+      refresh_token:data.refresh_token||null,
+      expires_at:data.expires_at||null};
+    save();
+  }
+}
+function cloudSignup(email,pass,name){
+  return authFetch("signup",{email:email,password:pass,
+    data:{nombre:name,name:name}}).then(function(res){
+    var d=res.data||{};
+    var msg=String(d.msg||d.message||d.error_description||"").toLowerCase();
+    if(msg.indexOf("already")>=0)return{already:true};
+    if(res.ok){
+      var user=d.user||d;
+      if(user&&user.identities&&user.identities.length===0)return{already:true};
+      if(d.access_token)return{session:d};
+      return{needsConfirm:true};
+    }
+    return{cloudError:true};
+  }).catch(function(){return{offline:true};});
+}
+function cloudLogin(email,pass){
+  return authFetch("token?grant_type=password",{email:email,password:pass})
+  .then(function(res){
+    var d=res.data||{};
+    if(res.ok&&d.access_token)return{session:d,user:d.user||null};
+    var code=String(d.error_code||d.code||"");
+    var msg=String(d.msg||d.message||d.error_description||"").toLowerCase();
+    if(code==="email_not_confirmed"||msg.indexOf("not confirmed")>=0)
+      return{notConfirmed:true};
+    return{invalid:true};
+  }).catch(function(){return{offline:true};});
+}
+function cloudResend(email){
+  return authFetch("resend",{type:"signup",email:email})
+    .catch(function(){return null;});
+}
+/* El perfil viaja con la cuenta en la nube (metadatos de Supabase Auth):
+   al entrar desde otra versión o dispositivo se restaura, sin repetir
+   el cuestionario. */
+function syncProfileToCloud(profile){
+  if(!db.cloud||!db.cloud.access_token||!profile)return;
+  fetch(db.supabase.url.replace(/\/+$/,"")+"/auth/v1/user",{
+    method:"PUT",
+    headers:{"apikey":db.supabase.anonKey,
+      "Authorization":"Bearer "+db.cloud.access_token,
+      "Content-Type":"application/json"},
+    body:JSON.stringify({data:{nombre:profile.nombre||undefined,perfil:profile}})
+  }).catch(function(){});
+}
+function restoreProfileFromCloud(){
+  if(!db.cloud||!db.cloud.access_token)return;
+  var a=account();if(!a||a.profile)return;
+  fetch(db.supabase.url.replace(/\/+$/,"")+"/auth/v1/user",{
+    headers:{"apikey":db.supabase.anonKey,
+      "Authorization":"Bearer "+db.cloud.access_token}
+  }).then(function(r){return r.ok?r.json():null;}).then(function(u){
+    var perfil=u&&u.user_metadata&&(u.user_metadata.perfil||u.user_metadata.profile);
+    if(perfil&&typeof perfil==="object"){
+      a.profile=perfil;a.profileDoneAt=nowISO();
+      if(perfil.nombre)a.name=perfil.nombre;
+      save();renderAccountCard();
+      if(window.__pulsoSetProfile)
+        window.__pulsoSetProfile(JSON.parse(JSON.stringify(perfil)));
+      toast("Tu perfil ha vuelto de la nube, "+a.name+": no tienes que repetir el cuestionario ni registrarte otra vez, en esta versión ni en ninguna.");
+    }
+  }).catch(function(){});
+}
+function refreshCloud(){
+  if(!db.cloud||!db.cloud.refresh_token||navigator.onLine===false)return;
+  authFetch("token?grant_type=refresh_token",
+    {refresh_token:db.cloud.refresh_token}).then(function(res){
+      /* Si el refresco falla NO cerramos la sesión: nadie sale de su
+         cuenta por un fallo de red o de una versión nueva. */
+      if(res.ok&&res.data.access_token){storeCloud(res.data);restoreProfileFromCloud();}
+    }).catch(function(){});
+}
+function withTimeout(promise,ms){
+  return Promise.race([promise,
+    new Promise(function(resolve){setTimeout(function(){resolve({timeout:true});},ms);})]);
 }
 
 /* ---------- puerta de cuenta ---------- */
@@ -5399,25 +5551,87 @@ $("#authForm").addEventListener("submit",function(ev){
       return authError("Solo falta tu consentimiento expreso, marcando la casilla de privacidad. Es tu permiso, como manda el RGPD, para tratar tus datos de entrenamiento, cansancio, descanso y dieta con la única finalidad de personalizar tu plan y mejorar la app; no vendemos tus datos ni los usamos para publicidad, y podrás exportarlos, borrarlos o retirar este consentimiento cuando quieras desde Yo.");
     if(existing){setMode("login");$("#authEmail").value=email;
       return authError("Ese correo ya tiene una cuenta creada en este dispositivo, así que no hace falta registrarte otra vez ni perderías tu progreso si lo hicieras. Te hemos cambiado a la pestaña «Ya tengo cuenta» con tu correo ya escrito: introduce tu contraseña y entrarás directamente a tu Pulso de siempre.");}
-    var salt=rnd(12);
-    hash(pass,salt).then(function(h){
-      db.accounts.push({id:rnd(8),name:name,email:email,salt:salt,passHash:h,
-        createdAt:nowISO(),consentAt:nowISO(),consentVersion:"RGPD v3.1",
-        objetivo:goal,deporte:sport,profile:null,profileDoneAt:null});
-      save();
-      notify("registro","Nueva persona registrada: "+name,
-        email+" · "+fmtDate(nowISO())+" · objetivo: "+goal+" · deporte: "+sport+" · cuestionario pendiente");
-      queueOrSend("registros",{nombre:name,name:name,email:email,correo:email,objetivo:goal,goal:goal,deporte:sport,sport:sport,version:"v3.1",origen:"Pulso Híbrido v3.1"});
-      toast("Cuenta creada, "+name+". Bienvenido a Pulso Híbrido: ahora sincronizamos tu sueño y tu cansancio y eliges cómo personalizar tu plan, todo explicado paso a paso.");
-      activate(email,true);
+    var submitBtn=$("#authSubmit");
+    submitBtn.disabled=true;submitBtn.textContent="Creando tu cuenta en la nube…";
+    withTimeout(cloudSignup(email,pass,name),8000).then(function(cloud){
+      if(cloud&&cloud.already){
+        submitBtn.disabled=false;setMode("login");$("#authEmail").value=email;
+        return authError("Ese correo ya tiene una cuenta de Pulso en la nube, así que no tienes que registrarte otra vez ni en esta versión ni en ninguna: tu cuenta es la misma para todas. Te hemos cambiado a la pestaña «Ya tengo cuenta» con tu correo ya escrito; introduce tu contraseña de siempre y entrarás directamente a tu Pulso, con tu cuenta y tu perfil recuperados de la nube. Si no recuerdas la contraseña, revisa tu correo: al registrarte te enviamos un mensaje de confirmación de Supabase.");
+      }
+      var salt=rnd(12);
+      hash(pass,salt).then(function(h){
+        db.accounts.push({id:rnd(8),name:name,email:email,salt:salt,passHash:h,
+          createdAt:nowISO(),consentAt:nowISO(),consentVersion:"RGPD v3.1",
+          objetivo:goal,deporte:sport,profile:null,profileDoneAt:null});
+        save();
+        if(cloud&&cloud.session)storeCloud(cloud.session);
+        notify("registro","Nueva persona registrada: "+name,
+          email+" · "+fmtDate(nowISO())+" · objetivo: "+goal+" · deporte: "+sport+" · cuestionario pendiente");
+        queueOrSend("registros",{nombre:name,name:name,email:email,correo:email,objetivo:goal,goal:goal,deporte:sport,sport:sport,version:"v3.1",origen:"Pulso Híbrido v3.1"});
+        toast(cloud&&cloud.needsConfirm
+          ?"Cuenta creada, "+name+". Te hemos enviado un correo de confirmación: ábrelo y pulsa el enlace para que tu cuenta quede activa en la nube y puedas entrar con el mismo correo y contraseña en cualquier versión o dispositivo. Mientras tanto ya estás dentro: ahora sincronizamos tu sueño y tu cansancio, paso a paso."
+          :"Cuenta creada, "+name+". Tu cuenta queda guardada en la nube y tu sesión recordada en este dispositivo: en las próximas versiones entrarás sin registrarte otra vez. Ahora sincronizamos tu sueño y tu cansancio y eliges cómo personalizar tu plan, todo explicado paso a paso.");
+        activate(email,true);
+      });
     });
   }else{
-    if(!existing)return authError("No encontramos ninguna cuenta con ese correo en este dispositivo. Puede que te registraras con otro correo o en otro móvil, o que todavía no tengas cuenta: si es tu primera vez, ve a la pestaña «Crear mi cuenta» y en menos de un minuto la tienes, gratis y con todo explicado paso a paso.");
-    hash(pass,existing.salt).then(function(h){
-      if(h!==existing.passHash)return authError("La contraseña no coincide con la de esta cuenta. Revisa mayúsculas y que no se haya colado ningún espacio, usa el botón «Ver» para comprobarla mientras escribes y vuelve a intentarlo con calma: tu cuenta y tus datos siguen guardados y nadie te va a bloquear por equivocarte.");
-      toast("Hola de nuevo, "+existing.name+". Tu cuenta y tu progreso siguen aquí: mira tu pantalla Hoy, sincroniza tu sueño y tu cansancio si aún no lo has hecho, y entrena con el botón grande «Entrenar ahora».");
+    var loginBtn=$("#authSubmit");
+    function enterLocal(acc){
+      toast("Hola de nuevo, "+acc.name+". Tu cuenta y tu progreso siguen aquí, y tu sesión queda recordada: en la próxima versión entrarás sin registrarte ni escribir nada. Mira tu pantalla Hoy, sincroniza tu sueño y tu cansancio si aún no lo has hecho, y entrena con el botón grande «Entrenar ahora».");
       activate(email,false);
-    });
+    }
+    function enterFromCloud(res){
+      var meta=(res.user&&res.user.user_metadata)||{};
+      var nombre=meta.nombre||meta.name||email.split("@")[0];
+      var perfilNube=(meta.perfil&&typeof meta.perfil==="object")?meta.perfil:null;
+      var salt=rnd(12);
+      hash(pass,salt).then(function(h){
+        if(existing){existing.salt=salt;existing.passHash=h;if(!existing.name)existing.name=nombre;
+          if(!existing.profile&&perfilNube){existing.profile=perfilNube;existing.profileDoneAt=nowISO();}}
+        else db.accounts.push({id:rnd(8),name:nombre,email:email,salt:salt,passHash:h,
+          createdAt:nowISO(),consentAt:nowISO(),consentVersion:"RGPD v3.1",
+          profile:perfilNube,profileDoneAt:perfilNube?nowISO():null});
+        save();storeCloud(res.session);
+        toast("Hola de nuevo, "+nombre+". Hemos recuperado tu cuenta de la nube: es la misma en todas las versiones y dispositivos, y tu sesión queda recordada aquí para que no tengas que registrarte ni entrar de nuevo al actualizar.");
+        activate(email,false);
+      });
+    }
+    function cloudFailed(res){
+      loginBtn.disabled=false;setMode("login");$("#authEmail").value=email;
+      if(res&&res.notConfirmed){
+        cloudResend(email);
+        return authError("Tu cuenta existe en la nube, pero todavía no has confirmado tu correo, y por seguridad Supabase no deja entrar hasta confirmarlo. Te acabamos de reenviar el correo de confirmación a "+email+": ábrelo, pulsa el enlace y vuelve aquí a entrar con tu correo y tu contraseña de siempre. No te registres otra vez: tu cuenta ya está creada, solo falta ese clic.");
+      }
+      if(res&&res.offline)
+        return authError("No hemos podido contactar con la nube para comprobar tu cuenta, seguramente por la conexión. Tu cuenta no se ha perdido: revisa tu internet y vuelve a pulsar «Entrar en mi Pulso» con el mismo correo y la misma contraseña. No hace falta registrarte otra vez.");
+      return authError("No hemos podido entrar con ese correo y esa contraseña. Revisa que el correo sea el mismo con el que te registraste y que la contraseña no tenga mayúsculas cambiadas ni espacios colados, usando el botón «Ver» para comprobarla. Si te registraste en una versión antigua de Pulso en otro enlace u otro móvil, aquella cuenta solo existía en ese navegador y no llegó a la nube: en ese caso crea tu cuenta una última vez en la pestaña «Crear mi cuenta», confirma el correo que te llegará, y a partir de ahí entrarás con el mismo correo y contraseña en todas las versiones y dispositivos, sin registrarte nunca más.");
+    }
+    if(existing&&existing.passHash!=="cloud"){
+      hash(pass,existing.salt).then(function(h){
+        if(h===existing.passHash){
+          /* Entrada local inmediata + sesión en la nube en segundo plano. */
+          withTimeout(cloudLogin(email,pass),4000).then(function(res){
+            if(res&&res.session){storeCloud(res.session);
+              if(existing.profile)syncProfileToCloud(existing.profile);}
+            else if(res&&res.notConfirmed)cloudResend(email);
+            enterLocal(existing);
+          });
+        }else{
+          loginBtn.disabled=true;loginBtn.textContent="Comprobando tu cuenta en la nube…";
+          withTimeout(cloudLogin(email,pass),8000).then(function(res){
+            if(res&&res.session)enterFromCloud(res);
+            else cloudFailed(res&&res.invalid
+              ?{invalid:true}:res);
+          });
+        }
+      });
+    }else{
+      loginBtn.disabled=true;loginBtn.textContent="Recuperando tu cuenta de la nube…";
+      withTimeout(cloudLogin(email,pass),8000).then(function(res){
+        if(res&&res.session)enterFromCloud(res);
+        else cloudFailed(res);
+      });
+    }
   }
 });
 
@@ -5441,11 +5655,16 @@ function boot(){
     $("#gate").hidden=false;
     document.body.classList.add("locked");
     var splash=$("#splash");if(splash&&splash.parentNode)splash.parentNode.removeChild(splash);
-    setMode(db.accounts.length?"login":"register");
+    setMode((db.accounts.length||(remembered&&remembered.email))?"login":"register");
+    var lastMail=(remembered&&remembered.email)||
+      (db.accounts.length?db.accounts[db.accounts.length-1].email:"");
+    if(lastMail)$("#authEmail").value=lastMail;
     return;
   }
   $("#gate").hidden=true;
   document.body.classList.remove("locked");
+  refreshCloud(); /* renueva la sesión en la nube sin cerrar nunca la local */
+  restoreProfileFromCloud();
   if(a.profile&&window.__pulsoSetProfile){
     window.__pulsoSetProfile(JSON.parse(JSON.stringify(a.profile)));
   }else{
@@ -5460,6 +5679,7 @@ document.addEventListener("pulso:profile",function(e){
   a.profile=JSON.parse(JSON.stringify(e.detail));
   if(a.profile.nombre)a.name=a.profile.nombre;
   a.profileDoneAt=nowISO();save();renderAccountCard();
+  syncProfileToCloud(a.profile);
   if(first){
     notify("perfil","Cuestionario completado: "+a.name,
       a.email+" · "+((a.profile.deportes||[]).join(", ")||"sin deportes")+
@@ -5491,7 +5711,7 @@ function copyText(text,okMsg){
   if(b)b.addEventListener("click",function(){copyText(SHARE,"Mensaje de la app copiado");});
 });
 if($("#logoutBtn"))$("#logoutBtn").addEventListener("click",function(){
-  snapshotCurrent();db.session=null;save();
+  snapshotCurrent();db.session=null;db.cloud=null;save();
   try{localStorage.removeItem(KEY06);}catch(e){}
   location.reload();
 });
@@ -5519,10 +5739,10 @@ if($("#deleteAccount"))$("#deleteAccount").addEventListener("click",function(){
     $("#accMsg").textContent="Esto borra tu cuenta, tu perfil y tus datos de este dispositivo. Exporta antes una copia si quieres conservarlos.";
     return;}
   db.accounts=db.accounts.filter(function(x){return x.email!==a.email;});
-  delete db.snapshots[a.email];db.session=null;
+  delete db.snapshots[a.email];db.session=null;db.cloud=null;remembered=null;
   notify("baja","Cuenta borrada por su titular",a.email+" · "+fmtDate(nowISO()));
   save();
-  try{localStorage.removeItem(KEY06);}catch(e){}
+  try{localStorage.removeItem(KEY06);localStorage.removeItem(ACCOUNT_KEY);}catch(e){}
   location.reload();
 });
 
